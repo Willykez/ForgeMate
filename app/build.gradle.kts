@@ -28,21 +28,13 @@ android {
   signingConfigs {
     create("release") {
       val keystorePath = System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks"
-      storeFile = file(keystorePath)
+      storeFile = rootProject.file(keystorePath)
       storePassword = System.getenv("STORE_PASSWORD")
-      keyAlias = "upload"
+      keyAlias = System.getenv("KEY_ALIAS") ?: "upload"
       keyPassword = System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {
-      val debugKs = file("${rootDir}/debug.keystore")
-      if (!debugKs.exists()) {
-        try {
-          debugKs.writeBytes(byteArrayOf())
-        } catch (e: Exception) {
-          // ignore
-        }
-      }
-      storeFile = debugKs
+      storeFile = rootProject.file("debug.keystore")
       storePassword = "android"
       keyAlias = "androiddebugkey"
       keyPassword = "android"
@@ -56,18 +48,12 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      
-      val keystoreFile = file(System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks")
-      if (keystoreFile.exists() || System.getenv("STORE_PASSWORD") != null) {
-        signingConfig = signingConfigs.getByName("release")
+
+      val keystoreFile = rootProject.file(System.getenv("KEYSTORE_PATH") ?: "my-upload-key.jks")
+      signingConfig = if (keystoreFile.exists() && System.getenv("STORE_PASSWORD") != null) {
+        signingConfigs.getByName("release")
       } else {
-        // If release keystore doesn't exist, create/use a temporary debug keystore or assign debugConfig so validateSigningRelease finds it!
-        val debugKs = file("${rootDir}/debug.keystore")
-        if (!debugKs.exists()) {
-          // ensure parent dir exists
-          debugKs.parentFile?.mkdirs()
-        }
-        signingConfig = signingConfigs.getByName("debugConfig")
+        signingConfigs.getByName("debugConfig")
       }
     }
     debug {
@@ -76,22 +62,27 @@ android {
       signingConfig = signingConfigs.getByName("debugConfig")
     }
   }
+
   // The UI is English only, so drop the other languages bundled with libraries.
   androidResources { localeFilters += listOf("en") }
+
   compileOptions {
     sourceCompatibility = JavaVersion.VERSION_17
     targetCompatibility = JavaVersion.VERSION_17
     // JGit leans on java.time (API 26+). Desugaring keeps minSdk 24 devices from crashing.
     isCoreLibraryDesugaringEnabled = true
   }
+
   buildFeatures {
     compose = true
     buildConfig = true
   }
+
   lint {
     abortOnError = false
     checkReleaseBuilds = false
   }
+
   packaging {
     resources {
       // JGit and its transitive deps ship overlapping metadata files; none are needed at runtime.
@@ -111,7 +102,9 @@ android {
       )
     }
   }
+
   testOptions { unitTests { isReturnDefaultValues = true } }
+
   dependenciesInfo {
     includeInApk = false
     includeInBundle = true
