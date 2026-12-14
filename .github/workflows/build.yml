@@ -31,7 +31,7 @@ jobs:
 
       - name: Create debug keystore
         run: |
-          keytool -genkeypair -v -keystore debug.keystore \
+          keytool -genkeypair -v -keystore app/debug.keystore \
             -storepass android -keypass android -alias androiddebugkey \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
@@ -62,14 +62,14 @@ jobs:
 
       - name: Create debug keystore
         run: |
-          keytool -genkeypair -v -keystore debug.keystore \
+          keytool -genkeypair -v -keystore app/debug.keystore \
             -storepass android -keypass android -alias androiddebugkey \
             -keyalg RSA -keysize 2048 -validity 10000 \
             -dname "CN=Android Debug,O=Android,C=US"
 
       - name: Build release APK with debug signing
         env:
-          KEYSTORE_PATH: "debug.keystore"
+          KEYSTORE_PATH: "app/debug.keystore"
           STORE_PASSWORD: "android"
           KEY_PASSWORD: "android"
         run: gradle assembleRelease --no-daemon
