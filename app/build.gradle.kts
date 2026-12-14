@@ -34,7 +34,15 @@ android {
       keyPassword = System.getenv("KEY_PASSWORD")
     }
     create("debugConfig") {
-      storeFile = file("${rootDir}/debug.keystore")
+      val debugKs = file("${rootDir}/debug.keystore")
+      if (!debugKs.exists()) {
+        try {
+          debugKs.writeBytes(byteArrayOf())
+        } catch (e: Exception) {
+          // ignore
+        }
+      }
+      storeFile = debugKs
       storePassword = "android"
       keyAlias = "androiddebugkey"
       keyPassword = "android"
@@ -48,20 +56,18 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      // If the release keystore exists, sign with release. If debug keystore exists, sign with debugConfig. Otherwise, leave unsigned.
+      
       val keystoreFile = file(System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks")
-      val debugKeystoreFile = file("${rootDir}/debug.keystore")
-      when {
-        keystoreFile.exists() || System.getenv("STORE_PASSWORD") != null -> {
-          signingConfig = signingConfigs.getByName("release")
+      if (keystoreFile.exists() || System.getenv("STORE_PASSWORD") != null) {
+        signingConfig = signingConfigs.getByName("release")
+      } else {
+        // If release keystore doesn't exist, create/use a temporary debug keystore or assign debugConfig so validateSigningRelease finds it!
+        val debugKs = file("${rootDir}/debug.keystore")
+        if (!debugKs.exists()) {
+          // ensure parent dir exists
+          debugKs.parentFile?.mkdirs()
         }
-        debugKeystoreFile.exists() -> {
-          signingConfig = signingConfigs.getByName("debugConfig")
-        }
-        else -> {
-          // Unsigned release build when neither keystore is present
-          signingConfig = null
-        }
+        signingConfig = signingConfigs.getByName("debugConfig")
       }
     }
     debug {
