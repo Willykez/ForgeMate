@@ -48,12 +48,20 @@ android {
       isMinifyEnabled = true
       isShrinkResources = true
       proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-      // If the release keystore doesn't exist, fall back to debug signingConfig (or null) so validateSigningRelease doesn't fail
+      // If the release keystore exists, sign with release. If debug keystore exists, sign with debugConfig. Otherwise, leave unsigned.
       val keystoreFile = file(System.getenv("KEYSTORE_PATH") ?: "${rootDir}/my-upload-key.jks")
-      if (keystoreFile.exists() || System.getenv("STORE_PASSWORD") != null) {
-        signingConfig = signingConfigs.getByName("release")
-      } else {
-        signingConfig = signingConfigs.getByName("debugConfig")
+      val debugKeystoreFile = file("${rootDir}/debug.keystore")
+      when {
+        keystoreFile.exists() || System.getenv("STORE_PASSWORD") != null -> {
+          signingConfig = signingConfigs.getByName("release")
+        }
+        debugKeystoreFile.exists() -> {
+          signingConfig = signingConfigs.getByName("debugConfig")
+        }
+        else -> {
+          // Unsigned release build when neither keystore is present
+          signingConfig = null
+        }
       }
     }
     debug {
