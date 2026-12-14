@@ -13,7 +13,7 @@ kotlin {
 
 android {
   namespace = "dev.graft.app"
-  compileSdk { version = release(36) { minorApiLevel = 1 } }
+  compileSdk = 36
 
   defaultConfig {
     applicationId = "com.forgemate.app"
@@ -61,8 +61,8 @@ android {
   // The UI is English only, so drop the other languages bundled with libraries.
   androidResources { localeFilters += listOf("en") }
   compileOptions {
-    sourceCompatibility = JavaVersion.VERSION_11
-    targetCompatibility = JavaVersion.VERSION_11
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
     // JGit leans on java.time (API 26+). Desugaring keeps minSdk 24 devices from crashing.
     isCoreLibraryDesugaringEnabled = true
   }
