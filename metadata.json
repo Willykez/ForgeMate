@@ -1,0 +1,8 @@
+{
+  "name": "ForgeMate",
+  "description": "ForgeMate is a full-featured Android Git client: clone/create repos, stage & commit, branches, tags, stash, conflict resolver, side-by-side diffs, file editor, GitHub Actions runs and workflow templates, APK install, and background sync.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
